@@ -32,7 +32,7 @@
   const MODE_HINTS = {
     result: 'Ye dhaage ka andaza hai. "Door se dekhein" dabayein: string art door se hi saaf nazar aata hai.',
     compare: 'Laal line ko daayen baayen kheenchein. Ek taraf photo, doosri taraf dhaaga.',
-    photo: 'Photo ko pakar kar khiskayein. Mouse wheel ya do ungliyon se zoom karein.',
+    photo: 'Photo ko pakar kar khiskayein. Zoom: slider, do ungliyan, ya Ctrl / Cmd ke sath mouse wheel.',
     nails: 'Khaali jagah par click se nayi nail, nail par click se hatayein, pakar kar khiskayein. Neeli nail N1 hai.',
   };
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -1425,6 +1425,8 @@
       return;
     }
     if (drag.photo) {
+      if (!drag.moved && Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y) < 4) return; // a click that trembled
+      drag.moved = true;
       const full = source.getBoundingClientRect().width * ((source.width - PAD) / source.width) * num('zoom');
       $('panX').value = drag.panX + (ev.clientX - drag.x) / full;
       $('panY').value = drag.panY + (ev.clientY - drag.y) / full;
@@ -1455,7 +1457,8 @@
   source.addEventListener('pointerup', pointerEnd);
   source.addEventListener('pointercancel', pointerEnd);
   source.addEventListener('wheel', (ev) => {
-    if (mode() !== 'photo' || !state.image) return;
+    // a plain wheel scrolls the page; a trackpad pinch arrives with ctrlKey set
+    if (mode() !== 'photo' || !state.image || !(ev.ctrlKey || ev.metaKey)) return;
     ev.preventDefault();
     zoomTo(num('zoom') * Math.exp(-ev.deltaY * 0.002));
   }, { passive: false });

@@ -12,7 +12,7 @@ Kaam teen screens mein hota hai.
    - **Muqabla**: laal line kheench kar photo aur dhaage ka farq dekhein.
    - **Door se dekhein**: string art door se hi saaf nazar aata hai.
    - **Banta hua dekhein**: dhaaga lagne ka tez manzar.
-   - **Photo**: photo ko pakar kar khiskayein, mouse wheel se zoom.
+   - **Photo**: photo ko pakar kar khiskayein. Zoom slider, do ungliyon, ya Ctrl / Cmd ke sath mouse wheel se.
    - **Nails**: chehre ke andar nail add, move ya hatayein.
 3. "Is jaise aur namoone" se chune hue ke aas paas ke aur namoone bante hain.
 
