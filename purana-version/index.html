@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ur-Latn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>String Art Studio</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>String Art Studio</h1>
+    <p>Photo dalein, nail template aur dhaaga linkage ki PDF lein. Photo aap ke computer se bahar nahi jati.</p>
+  </header>
+
+  <main>
+    <aside>
+      <section>
+        <h2>1. Photo</h2>
+        <input type="file" id="file" accept="image/*">
+        <label>Zoom <input type="range" id="zoom" min="1" max="4" step="0.02" value="1"></label>
+        <label>Daayen / baayen <input type="range" id="panX" min="-1" max="1" step="0.005" value="0"></label>
+        <label>Upar / neeche <input type="range" id="panY" min="-1" max="1" step="0.005" value="0"></label>
+        <label>Roshni <input type="range" id="bright" min="-0.4" max="0.4" step="0.01" value="0"></label>
+        <label>Contrast <input type="range" id="contrast" min="0.5" max="2.2" step="0.05" value="1"></label>
+        <label>Tafseel (sharpen) <input type="range" id="sharp" min="0" max="2" step="0.1" value="0.8"></label>
+        <button type="button" id="autoTune" class="secondary" disabled>Chehra aur roshni khud set karo</button>
+        <p class="hint" id="faceNote" role="status"></p>
+        <p class="hint">Behtar nateeje ke liye: chehra bara, roshni saaf aur peeche ka background halka aur saada.</p>
+      </section>
+
+      <section>
+        <h2>Look</h2>
+        <label>Style
+          <select id="look">
+            <option value="auto" selected>Auto (ghana background)</option>
+            <option value="dark">Ghana background</option>
+            <option value="light">Safed (andar nails ke saath)</option>
+            <option value="plain">Photo bilkul jaisi hai</option>
+          </select>
+        </label>
+        <div id="lookOptions">
+          <label id="levelRow">Ghanapan <input type="range" id="darkness" min="0.5" max="0.9" step="0.02" value="0.78"></label>
+          <label id="skinRow">Jild ka grey <input type="range" id="skin" min="0" max="0.5" step="0.02" value="0.3"></label>
+          <label id="maskRow">Chehra kaise pehchanein
+            <select id="maskMode">
+              <option value="auto" selected>Khud</option>
+              <option value="oval">Oval</option>
+            </select>
+          </label>
+          <div id="ovalRows" hidden>
+            <label>Oval choraai <input type="range" id="ovalW" min="0.25" max="1" step="0.01" value="0.62"></label>
+            <label>Oval oonchai <input type="range" id="ovalH" min="0.25" max="1.1" step="0.01" value="0.8"></label>
+            <label>Oval daayen / baayen <input type="range" id="ovalX" min="-0.35" max="0.35" step="0.01" value="0"></label>
+            <label>Oval upar / neeche <input type="range" id="ovalY" min="-0.35" max="0.35" step="0.01" value="0"></label>
+          </div>
+          <p class="hint" id="maskNote"></p>
+        </div>
+      </section>
+
+      <section>
+        <h2>2. Size</h2>
+        <label>Circle ka diameter
+          <select id="size">
+            <option value="40">40 cm (chota)</option>
+            <option value="50" selected>50 cm (darmiyana)</option>
+            <option value="60">60 cm (bara)</option>
+            <option value="custom">Apna size</option>
+          </select>
+        </label>
+        <label>Kaam
+          <select id="quality">
+            <option value="best" selected>Behtareen (zyada lines)</option>
+            <option value="fast">Tez (kam lines, mota dhaaga)</option>
+          </select>
+        </label>
+        <label id="customRow" hidden>Diameter (cm) <input type="number" id="customCm" min="20" max="150" value="80"></label>
+        <p class="hint" id="suggest"></p>
+        <label>Frame ki nails <input type="number" id="rim" min="60" max="600" value="300"></label>
+        <p class="hint" id="gap"></p>
+        <label>Chehre ke andar nails <input type="number" id="inner" min="0" max="400" value="0"></label>
+        <label>Lines ka budget <input type="number" id="lines" min="100" max="15000" step="100" value="5500"></label>
+      </section>
+
+      <section>
+        <h2>3. Dhaaga</h2>
+        <label>Rang ka mode
+          <select id="mode">
+            <option value="mono" selected>Sirf kala</option>
+            <option value="grey">3 dhaage (kamzor nateeja)</option>
+            <option value="colour">Rangeen</option>
+          </select>
+        </label>
+        <label>Canvas ka rang <input type="color" id="canvasColour" value="#ffffff"></label>
+        <div id="colours"></div>
+        <button type="button" id="addColour" class="secondary">+ Rang add karein</button>
+        <label>Dhaage ki motai
+          <select id="thread">
+            <option value="0.1" selected>0.10 mm (sab se patla)</option>
+            <option value="0.12">0.12 mm</option>
+            <option value="0.15">0.15 mm</option>
+            <option value="0.2">0.20 mm</option>
+            <option value="0.25">0.25 mm</option>
+          </select>
+        </label>
+      </section>
+
+      <section>
+        <h2>4. Banayein</h2>
+        <button type="button" id="generate" disabled>Linkage banayein</button>
+        <button type="button" id="cancel" class="secondary" hidden>Roko</button>
+        <progress id="progress" max="1" value="0" hidden></progress>
+        <p class="hint" id="status">Pehle photo select karein.</p>
+        <label class="stack">Ya pehle se save kiya pattern kholein <input type="file" id="openPattern" accept=".json"></label>
+      </section>
+    </aside>
+
+    <div class="work">
+      <section id="samples" hidden>
+        <h2>Namoone: jo behtar lage us par click karein</h2>
+        <p class="hint" id="sampleNote" role="status"></p>
+        <div id="sampleGrid"></div>
+        <div class="row">
+          <button type="button" id="moreSamples" class="secondary">Chune hue se aur namoone banayein</button>
+          <button type="button" id="stopSamples" class="secondary">Roko</button>
+        </div>
+      </section>
+      <div class="views">
+        <figure>
+          <figcaption>Grayscale aur nails</figcaption>
+          <canvas id="source" width="900" height="900"></canvas>
+          <p class="hint">Andar wali nail: khaali jagah par click = nai nail, nail par click = hatao, pakar ke khiskayein = move.</p>
+          <div class="row">
+            <button type="button" id="autoNails" class="secondary">Nails dobara auto lagayein</button>
+            <button type="button" id="clearNails" class="secondary">Andar wali sab hatayein</button>
+          </div>
+          <p class="hint" id="nailCount"></p>
+        </figure>
+        <figure>
+          <figcaption>String art preview</figcaption>
+          <canvas id="preview" width="1400" height="1400"></canvas>
+          <div id="practice" hidden>
+            <div class="nails" aria-live="polite">
+              <div><span>Is nail se</span><strong id="fromNail"></strong></div>
+              <div class="next"><span>Is nail tak</span><strong id="toNail"></strong></div>
+            </div>
+            <p class="hint" id="upcoming"></p>
+            <input type="range" id="step" min="0" value="0" aria-label="Step">
+            <p class="hint" id="stepText"></p>
+            <div class="row">
+              <button type="button" id="prev" class="secondary">Peeche</button>
+              <button type="button" id="play">Chalao</button>
+              <button type="button" id="next" class="secondary">Agla</button>
+              <button type="button" id="first" class="secondary">Shuru se</button>
+              <button type="button" id="last" class="secondary">Poori tasveer</button>
+            </div>
+            <label>Raftaar
+              <select id="speed">
+                <option value="10000">Har 10 second</option>
+                <option value="7000">Har 7 second</option>
+                <option value="4000">Har 4 second</option>
+                <option value="1500">Har 1.5 second</option>
+                <option value="66" selected>Tez dikhao</option>
+                <option value="8">Bohat tez</option>
+              </select>
+            </label>
+            <label>Nail number bol kar batao <input type="checkbox" id="voice"></label>
+            <label>Step par jao <input type="number" id="jump" min="0" value="0"></label>
+            <p class="hint">Keyboard: daayan teer ya Space = agla, baayan teer = peeche. Aap ka step yaad rehta hai.</p>
+          </div>
+        </figure>
+      </div>
+
+      <section class="results" id="results" hidden>
+        <h2>5. Download</h2>
+        <div class="row">
+          <button type="button" id="dlTemplate">Template PDF (ek bara page)</button>
+          <button type="button" id="dlTiles">Template PDF (A4 pages)</button>
+          <button type="button" id="dlLinkPdf">Linkage PDF</button>
+          <button type="button" id="dlLinkTxt">Linkage text</button>
+          <button type="button" id="dlPng" class="secondary">HD tasveer (PNG)</button>
+          <button type="button" id="dlPattern" class="secondary">Pattern save karo</button>
+        </div>
+        <p class="hint">Print "Actual size / 100%" par karwayein aur 10 cm wali check line scale se naapein.</p>
+
+        <h2>Saaman aur laagat</h2>
+        <table id="stats"></table>
+        <div class="costs">
+          <label>Board + canvas ki qeemat <input type="number" id="costBoard" min="0" value="0"></label>
+          <label>1000 m dhaage ki qeemat <input type="number" id="costThread" min="0" value="0"></label>
+          <label>100 nails ki qeemat <input type="number" id="costNails" min="0" value="0"></label>
+          <label>Mazdoori fi ghanta <input type="number" id="costHour" min="0" value="0"></label>
+        </div>
+        <p class="total" id="total"></p>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/engine.js"></script>
+  <script src="js/output.js"></script>
+  <script src="js/variants.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
